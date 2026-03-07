@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NPF SIS - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', sans-serif; }
+        .navbar { background-color: #002D62; border-bottom: 3px solid #ffcc00; }
+        .sidebar { background: #fff; min-height: 100vh; border-right: 1px solid #dee2e6; }
+        .stat-card { border: none; border-radius: 12px; transition: transform 0.2s; border-left: 5px solid #ffcc00; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .table-container { background: #fff; border-radius: 15px; padding: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .nav-link:hover { background-color: #f8f9fa; color: #002D62 !important; }
+        .status-badge { font-size: 0.8rem; padding: 5px 12px; border-radius: 20px; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark shadow-sm sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="#">
+            <i class="bi bi-shield-shaded me-2"></i> NPF COMMAND CENTER
+        </a>
+        <div class="d-flex align-items-center">
+            <span class="text-white me-3 d-none d-md-inline">Logged in as: <strong>{{ session['user_name'] }}</strong></span>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-warning btn-sm fw-bold">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid">
+    <div class="row">
+        <nav class="col-md-2 d-none d-md-block sidebar py-4">
+            <div class="position-sticky">
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link active fw-bold text-primary" href="{{ url_for('dashboard') }}">
+                            <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-dark" href="{{ url_for('report') }}">
+                            <i class="bi bi-megaphone me-2"></i> Log New Signal
+                        </a>
+                    </li>
+                    {% if session['role'] == 'Admin' %}
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-dark" href="{{ url_for('manage_personnel') }}">
+                            <i class="bi bi-people me-2"></i> Police Roster
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </nav>
+
+        <main class="col-md-10 ms-sm-auto px-md-4 py-4">
+            
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2 fw-bold text-dark">Security Incident Feed</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <button type="button" class="btn btn-sm btn-outline-secondary me-2" onclick="window.print()">
+                        <i class="bi bi-printer me-1"></i> Generate Hardcopy
+                    </button>
+                    <a href="{{ url_for('report') }}" class="btn btn-sm btn-primary px-3">
+                        <i class="bi bi-plus-lg me-1"></i> New Entry
+                    </a>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card stat-card bg-white p-3 shadow-sm">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="text-muted small text-uppercase">Total Signals Logged</h6>
+                                <h2 class="mb-0 fw-bold">{{ signals|length }}</h2>
+                            </div>
+                            <i class="bi bi-broadcast text-primary fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card stat-card bg-white p-3 shadow-sm">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="text-muted small text-uppercase">Intrusions Detected</h6>
+                                <h2 class="mb-0 fw-bold text-danger">{{ intrusion_count }}</h2>
+                            </div>
+                            <i class="bi bi-exclamation-octagon text-danger fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="table-container shadow-sm border">
+                <div class="row mb-4 align-items-center">
+                    <div class="col-md-6">
+                        <h5 class="fw-bold mb-0">Recent Operational Logs</h5>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" id="searchInput" class="form-control border-start-0" placeholder="Filter by type or location...">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" id="signalTable">
+                        <thead class="table-light text-uppercase small fw-bold">
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Nature of Signal</th>
+                                <th>Location</th>
+                                <th>Alert Level</th>
+                                <th class="text-center">Operations</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for signal in signals %}
+                            <tr>
+                                <td class="small text-muted">{{ signal.created_at.strftime('%d %b %Y | %H:%M') }}</td>
+                                <td><span class="fw-bold text-dark">{{ signal.signal_type }}</span></td>
+                                <td><i class="bi bi-geo-alt-fill text-danger me-1 small"></i>{{ signal.location }}</td>
+                                <td><span class="badge bg-success status-badge">Active</span></td>
+                                <td class="text-center">
+                                    <div class="btn-group">
+                                        <button class="btn btn-sm btn-info text-white" data-bs-toggle="modal" data-bs-target="#modal{{ signal.id }}">
+                                            <i class="bi bi-eye-fill"></i> View
+                                        </button>
+                                        <a href="{{ url_for('delete_signal', id=signal.id) }}" 
+                                           class="btn btn-sm btn-outline-danger" 
+                                           onclick="return confirm('DANGER: This will permanently remove this signal from the police database. Proceed?')">
+                                            <i class="bi bi-trash3-fill"></i> Delete
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <div class="modal fade" id="modal{{ signal.id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow-lg">
+                                        <div class="modal-header bg-primary text-white">
+                                            <h5 class="modal-title"><i class="bi bi-info-circle me-2"></i>Signal Details #{{ signal.id }}</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body p-4">
+                                            <div class="row mb-3">
+                                                <div class="col-6">
+                                                    <p class="text-muted small text-uppercase mb-0">Type</p>
+                                                    <p class="fw-bold">{{ signal.signal_type }}</p>
+                                                </div>
+                                                <div class="col-6">
+                                                    <p class="text-muted small text-uppercase mb-0">Location</p>
+                                                    <p class="fw-bold">{{ signal.location }}</p>
+                                                </div>
+                                            </div>
+                                            <hr>
+                                            <p class="text-muted small text-uppercase mb-2">Narrative Report</p>
+                                            <div class="bg-light p-3 rounded border">
+                                                <p class="mb-0" style="white-space: pre-wrap;">{{ signal.details if signal.details else 'No additional details provided for this entry.' }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close Terminal</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+        let filter = this.value.toLowerCase();
+        let rows = document.querySelectorAll('#signalTable tbody tr');
+        rows.forEach(row => {
+            let rowContent = row.innerText.toLowerCase();
+            row.style.display = rowContent.includes(filter) ? '' : 'none';
+        });
+    });
+</script>
+
+</body>
+</html>

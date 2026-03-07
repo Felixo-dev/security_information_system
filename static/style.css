@@ -1,0 +1,49 @@
+/* Custom Sidebar and Layout Styling */
+body {
+    background-color: #f4f7f6;
+    overflow-x: hidden;
+}
+
+.sidebar {
+    height: 100vh;
+    background: #212529; /* Dark Sidebar */
+    color: white;
+    padding-top: 20px;
+}
+
+.sidebar a {
+    color: #adb5bd;
+    text-decoration: none;
+    padding: 10px 20px;
+    display: block;
+    transition: 0.3s;
+}
+
+.sidebar a:hover {
+    background: #343a40;
+    color: #fff;
+}
+
+.main-content {
+    padding: 20px;
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.status-active {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.status-cleared {
+    color: #dc3545;
+    font-weight: bold;
+}

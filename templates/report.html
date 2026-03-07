@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NPF SIS - Report Signal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar { background-color: #002D62; border-bottom: 3px solid #ffcc00; }
+        .report-card { border: none; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .btn-primary { background-color: #002D62; border: none; }
+        .btn-primary:hover { background-color: #001f44; }
+        .form-label { color: #002D62; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark shadow-sm mb-5">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="{{ url_for('dashboard') }}">
+            <i class="bi bi-shield-lock-fill me-2"></i> NPF SECURITY INFORMATION SYSTEM
+        </a>
+        <div class="d-flex">
+            <span class="navbar-text text-light me-3">Officer: {{ session['user_name'] }}</span>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light btn-sm">Dashboard</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card report-card p-4">
+                <div class="text-center mb-4">
+                    <i class="bi bi-broadcast text-danger" style="font-size: 3rem;"></i>
+                    <h2 class="fw-bold mt-2">Log New Security Signal</h2>
+                    <p class="text-muted">Ensure all details are accurate before broadcasting to the command center.</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    {% for category, message in messages %}
+                      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                    {% endfor %}
+                  {% endif %}
+                {% endwith %}
+
+                <form action="{{ url_for('submit_signal') }}" method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Nature of Signal</label>
+                            <select name="signal_type" class="form-select form-select-lg" required>
+                                <option value="" selected disabled>Select Type...</option>
+                                <option value="Intrusion">Intrusion / Trespass</option>
+                                <option value="Theft">Theft / Larceny</option>
+                                <option value="Civil Disturbance">Civil Disturbance</option>
+                                <option value="Armed Robbery">Armed Robbery</option>
+                                <option value="Distress Call">Distress Call</option>
+                                <option value="Kidnapping">Kidnapping Case</option>
+                                <option value="Other">Other Emergency</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Location / Landmark</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-geo-alt-fill"></i></span>
+                                <input type="text" name="location" class="form-control form-control-lg" placeholder="Area or Division" required>
+                            </div>
+                        </div>
+
+                        <div class="col-12 mb-4">
+                            <label class="form-label fw-bold">Comprehensive Incident Details</label>
+                            <textarea name="details" class="form-control" rows="6" 
+                                placeholder="Describe suspects, weapons involved, vehicle descriptions, or specific property affected..." 
+                                style="resize: none;"></textarea>
+                            <div class="form-text mt-2 text-info">
+                                <i class="bi bi-info-circle me-1"></i> Be as descriptive as possible to aid investigating officers.
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary btn-lg w-100 py-3 fw-bold">
+                                <i class="bi bi-megaphone-fill me-2"></i> BROADCAST SIGNAL TO COMMAND
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="text-center mt-4">
+                <small class="text-muted">Logged by: {{ session['user_name'] }} | Terminal ID: {{ session['user_id'] }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="mt-5 py-4 text-center text-muted border-top">
+    <p>&copy; 2026 Nigerian Police Force - Administrative Digital Ledger System</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
